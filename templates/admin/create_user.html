@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Créer un Utilisateur{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Nouvel Utilisateur</h1></div><div class="page-actions"><a href="{{ url_for('admin.users') }}" class="btn btn-ghost"><i class="bi bi-arrow-left"></i> Retour</a></div></div>
+<div class="card" style="max-width:700px;">
+  <div class="card-header"><span class="card-title">Informations de l'utilisateur</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nom complet *</label><input type="text" name="full_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Nom d'utilisateur *</label><input type="text" name="username" class="form-control" required></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Téléphone</label><input type="text" name="phone" class="form-control"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Rôle *</label>
+        <select name="role_id" class="form-control" required>{% for role in roles %}<option value="{{ role.id }}">{{ role.label }}</option>{% endfor %}</select></div>
+      <div class="form-group"><label class="form-label">Mot de passe *</label><input type="password" name="password" class="form-control" minlength="8" required></div></div>
+      <button type="submit" class="btn btn-accent"><i class="bi bi-check-lg"></i> Créer l'utilisateur</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

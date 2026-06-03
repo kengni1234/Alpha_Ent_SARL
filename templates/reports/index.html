@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-bar-chart-fill text-accent"></i> Centre de Rapports</h1><p class="page-subtitle">Export PDF et Excel de vos données</p></div>
+</div>
+<div class="grid-3">
+  {% set reports_list = [
+    ('CA Mensuel Excel','Évolution mensuelle du chiffre d\'affaires','bi-file-earmark-excel-fill','success','reports.ca_mensuel_excel'),
+    ('Interventions PDF','Rapport des interventions techniques','bi-file-earmark-pdf-fill','danger','reports.interventions_pdf'),
+    ('Rapports Journaliers','Activités journalières des employés','bi-journal-text','primary','reports.rapports_journaliers'),
+  ] %}
+  {% for titre, desc, icon, color, endpoint in reports_list %}
+  <div class="card" style="transition:all 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+    <div class="card-body" style="text-align:center;padding:32px 20px;">
+      <div style="width:64px;height:64px;background:rgba(var(--{{ color }}-rgb,26,58,92),0.1);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;color:var(--{{ color }});">
+        <i class="bi {{ icon }}"></i>
+      </div>
+      <h3 style="font-weight:700;font-size:16px;margin-bottom:8px;">{{ titre }}</h3>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">{{ desc }}</p>
+      <a href="{{ url_for(endpoint) }}" class="btn btn-{{ color }} w-100"><i class="bi bi-download"></i> Générer et Télécharger</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

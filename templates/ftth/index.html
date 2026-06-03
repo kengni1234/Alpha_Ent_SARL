@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Abonnements FTTH{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-wifi text-accent"></i> Abonnements FTTH</h1></div>
+  <div class="page-actions">
+    <a href="{{ url_for('ftth.plans') }}" class="btn btn-outline"><i class="bi bi-list-ul"></i> Plans</a>
+    <a href="{{ url_for('ftth.zones') }}" class="btn btn-outline"><i class="bi bi-map-fill"></i> Zones</a>
+    <a href="#" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Nouvel Abonnement</a>
+  </div>
+</div>
+<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+  <div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-router-fill"></i></div><div><div class="kpi-value">{{ stats.total }}</div><div class="kpi-label">Total Abonnements</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-wifi"></i></div><div><div class="kpi-value">{{ stats.actifs }}</div><div class="kpi-label">Actifs</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-pause-circle-fill"></i></div><div><div class="kpi-value">{{ stats.suspendus }}</div><div class="kpi-label">Suspendus</div></div></div>
+</div>
+<div class="card mt-3">
+  <div class="card-header">
+    <form method="GET" style="display:flex;gap:8px;">
+      <select name="statut" class="form-control filter-select">
+        <option value="">Tous les statuts</option>
+        {% for s in ['actif','suspendu','resilie','en_attente'] %}<option value="{{ s }}" {{ 'selected' if statut == s }}>{{ s.replace('_',' ').capitalize() }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-filter"></i></button>
+    </form>
+  </div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead><tr><th>N° Abonnement</th><th>Client</th><th>Plan</th><th>Zone</th><th>IP</th><th>Activation</th><th>Expiration</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for ab in abonnements.items %}
+        <tr>
+          <td><span style="font-family:monospace;font-size:12px;background:#f1f5f9;padding:2px 8px;border-radius:4px;">{{ ab.numero }}</span></td>
+          <td>{{ ab.client.nom_complet if ab.client else '-' }}</td>
+          <td>{{ ab.plan.nom if ab.plan else '-' }}</td>
+          <td>{{ ab.zone.nom if ab.zone else '-' }}</td>
+          <td><code style="font-size:12px;">{{ ab.ip_attribuee or '-' }}</code></td>
+          <td>{{ ab.date_activation.strftime('%d/%m/%Y') if ab.date_activation else '-' }}</td>
+          <td>{{ ab.date_expiration.strftime('%d/%m/%Y') if ab.date_expiration else '-' }}</td>
+          <td><span class="badge-status badge-{{ ab.statut }}">{{ ab.statut.replace('_',' ') }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-wifi-off"></i><h3>Aucun abonnement</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

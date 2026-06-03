@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Recouvrement{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Recouvrement</h1><p class="page-subtitle">Suivi des factures impayées et relances</p></div>
+  <div class="page-actions">
+    <a href="{{ url_for('reports.ca_mensuel_excel') }}" class="btn btn-success"><i class="bi bi-file-earmark-excel-fill"></i> Export Excel</a>
+  </div>
+</div>
+<div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+  <div class="kpi-card"><div class="kpi-icon red"><i class="bi bi-currency-exchange"></i></div><div><div class="kpi-value" style="font-size:18px;">{{ "{:,.0f}".format(total_impaye).replace(',', ' ') }} F</div><div class="kpi-label">Total Impayé (FCFA)</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon warning"><i class="bi bi-clock-history"></i></div><div><div class="kpi-value">{{ alertes_7j|length }}</div><div class="kpi-label">Retard ≤ 7 jours</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-alarm-fill"></i></div><div><div class="kpi-value">{{ alertes_15j|length }}</div><div class="kpi-label">Retard 8–15 jours</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon red"><i class="bi bi-exclamation-circle-fill"></i></div><div><div class="kpi-value">{{ alertes_30j|length + alertes_plus|length }}</div><div class="kpi-label">Retard > 15 jours</div></div></div>
+</div>
+<div class="card mt-3">
+  <div class="card-header"><span class="card-title">Factures Impayées</span></div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead><tr><th>Facture</th><th>Client</th><th>Émission</th><th>Échéance</th><th>Retard</th><th>Montant TTC</th><th>Restant</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for facture in factures_impayees %}
+        <tr>
+          <td><a href="{{ url_for('billing.view_facture', facture_id=facture.id) }}" style="font-weight:600;color:var(--primary);text-decoration:none;">{{ facture.numero }}</a></td>
+          <td>{{ facture.client.nom_complet if facture.client else '-' }}</td>
+          <td>{{ facture.date_emission.strftime('%d/%m/%Y') if facture.date_emission else '-' }}</td>
+          <td>{{ facture.date_echeance.strftime('%d/%m/%Y') if facture.date_echeance else '-' }}</td>
+          <td>
+            {% set j = facture.jours_retard %}
+            <span class="badge-status {{ 'badge-inactif' if j > 15 else ('badge-suspendu' if j > 7 else 'badge-emise') }}">
+              {{ j }}j de retard
+            </span>
+          </td>
+          <td class="fw-bold">{{ "{:,.0f}".format(facture.montant_ttc).replace(',', ' ') }} F</td>
+          <td class="text-danger fw-bold">{{ "{:,.0f}".format(facture.montant_restant).replace(',', ' ') }} F</td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <form method="POST" action="{{ url_for('recovery.envoyer_relance', facture_id=facture.id) }}" style="display:inline;">
+                <input type="hidden" name="type" value="email">
+                <button type="submit" class="btn btn-sm btn-outline" data-tooltip="Relance Email"><i class="bi bi-envelope-fill"></i></button>
+              </form>
+              <form method="POST" action="{{ url_for('recovery.envoyer_relance', facture_id=facture.id) }}" style="display:inline;">
+                <input type="hidden" name="type" value="sms">
+                <button type="submit" class="btn btn-sm btn-primary" data-tooltip="Relance SMS"><i class="bi bi-chat-fill"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-check-circle-fill text-success"></i><h3>Aucune facture impayée !</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

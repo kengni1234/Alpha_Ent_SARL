@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Interventions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Interventions Techniques</h1></div>
+  <div class="page-actions">
+    <a href="{{ url_for('interventions.rapport_journalier', inter_id=0) }}" class="btn btn-outline"><i class="bi bi-journal-plus"></i> Rapport Journalier</a>
+    <a href="{{ url_for('interventions.create') }}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Nouvelle Intervention</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select name="statut" class="form-control filter-select">
+        <option value="">Tous les statuts</option>
+        {% for s in ['planifie','en_cours','termine','annule','reporte'] %}<option value="{{ s }}" {{ 'selected' if statut == s }}>{{ s.replace('_',' ').capitalize() }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-filter"></i></button>
+    </form>
+    <a href="{{ url_for('reports.interventions_pdf') }}" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a>
+  </div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead><tr><th>N°</th><th>Client</th><th>Type</th><th>Technicien</th><th>Date planifiée</th><th>Priorité</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for inter in interventions.items %}
+        <tr>
+          <td><span style="font-family:monospace;font-size:12px;background:#f1f5f9;padding:2px 8px;border-radius:4px;">{{ inter.numero }}</span></td>
+          <td>{{ inter.client.nom_complet if inter.client else '-' }}</td>
+          <td>{{ inter.type or '-' }}</td>
+          <td>{{ inter.technicien.full_name if inter.technicien else '-' }}</td>
+          <td>{{ inter.date_planifiee.strftime('%d/%m/%Y %H:%M') if inter.date_planifiee else '-' }}</td>
+          <td>
+            <span class="badge-status {{ 'badge-inactif' if inter.priorite == 'urgente' else ('badge-suspendu' if inter.priorite == 'haute' else 'badge-prospect') }}">{{ inter.priorite or 'normale' }}</span>
+          </td>
+          <td><span class="badge-status badge-{{ inter.statut }}">{{ inter.statut.replace('_', ' ') }}</span></td>
+          <td><a href="{{ url_for('interventions.view', inter_id=inter.id) }}" class="btn btn-ghost btn-sm btn-icon"><i class="bi bi-eye-fill"></i></a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-tools"></i><h3>Aucune intervention</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Mon Espace Client{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Bonjour, {{ client.nom_complet }} 👋</h1><p class="page-subtitle">Bienvenue dans votre espace client ALPHA ENT SARL</p></div>
+</div>
+<div class="grid-3 mb-3">
+  <div class="card"><div class="card-body text-center">
+    <i class="bi bi-receipt-cutoff" style="font-size:32px;color:var(--accent);"></i>
+    <div style="font-size:24px;font-weight:700;margin:8px 0;">{{ factures|length }}</div>
+    <div class="text-muted">Factures</div>
+    <a href="{{ url_for('client.factures') }}" class="btn btn-outline w-100 mt-2">Voir mes factures</a>
+  </div></div>
+  <div class="card"><div class="card-body text-center">
+    <i class="bi bi-wifi" style="font-size:32px;color:var(--success);"></i>
+    <div style="font-size:24px;font-weight:700;margin:8px 0;">{{ abonnements|length }}</div>
+    <div class="text-muted">Abonnements FTTH</div>
+    {% for ab in abonnements %}<span class="badge-status badge-{{ ab.statut }}">{{ ab.statut }}</span>{% endfor %}
+  </div></div>
+  <div class="card"><div class="card-body text-center">
+    <i class="bi bi-tools" style="font-size:32px;color:var(--primary);"></i>
+    <div style="font-size:24px;font-weight:700;margin:8px 0;">{{ interventions|length }}</div>
+    <div class="text-muted">Interventions</div>
+    <a href="{{ url_for('client.support') }}" class="btn btn-outline w-100 mt-2">Demande de support</a>
+  </div></div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-header"><span class="card-title">Mes Dernières Factures</span><a href="{{ url_for('client.factures') }}" class="btn btn-sm btn-ghost">Tout voir</a></div>
+  <div class="table-container"><table class="data-table"><thead><tr><th>N°</th><th>Date</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody>
+  {% for f in factures %}<tr><td>{{ f.numero }}</td><td>{{ f.date_emission.strftime('%d/%m/%Y') if f.date_emission else '-' }}</td><td class="fw-bold">{{ "{:,.0f}".format(f.montant_ttc).replace(',', ' ') }} F</td><td><span class="badge-status badge-{{ f.statut }}">{{ f.statut }}</span></td><td><a href="{{ url_for('billing.pdf_facture', facture_id=f.id) }}" class="btn btn-ghost btn-sm btn-icon"><i class="bi bi-download"></i></a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">Aucune facture</td></tr>{% endfor %}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-header"><span class="card-title">Dernières Interventions</span></div>
+  <div class="card-body">{% for inter in interventions %}
+  <div style="padding:12px;border-bottom:1px solid var(--border);">
+    <div style="display:flex;justify-content:space-between;"><span class="fw-semi">{{ inter.titre }}</span><span class="badge-status badge-{{ inter.statut }}">{{ inter.statut }}</span></div>
+    <div class="text-muted" style="font-size:12px;margin-top:4px;">{{ inter.date_planifiee.strftime('%d/%m/%Y') if inter.date_planifiee else '' }}</div>
+  </div>{% else %}<div class="empty-state" style="padding:24px;"><i class="bi bi-tools"></i><p>Aucune intervention</p></div>{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

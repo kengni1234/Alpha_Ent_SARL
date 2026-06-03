@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Journaux d'Actions{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Journaux d'Actions</h1><p class="page-subtitle">Historique de toutes les actions utilisateurs</p></div></div>
+<div class="card">
+  <div class="table-container"><table class="data-table">
+    <thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Action</th><th>Détails</th><th>IP</th></tr></thead>
+    <tbody>{% for log in logs.items %}
+    <tr>
+      <td style="white-space:nowrap;">{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') if log.created_at else '-' }}</td>
+      <td>{{ log.user.full_name if log.user else 'Système' }}</td>
+      <td><code style="font-size:12px;background:#f1f5f9;padding:2px 8px;border-radius:4px;">{{ log.action }}</code></td>
+      <td class="text-muted" style="font-size:12px;">{{ log.details or '-' }}</td>
+      <td><code style="font-size:11px;">{{ log.ip_address or '-' }}</code></td>
+    </tr>{% else %}<tr><td colspan="5" class="text-center text-muted" style="padding:32px;">Aucun journal</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if logs.pages > 1 %}<div class="card-footer"><div class="pagination">{% for p in logs.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{{ 'current' if p == logs.page else '' }}">{{ p }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}</div></div>{% endif %}
+</div>
+{% endblock %}

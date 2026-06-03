@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Facturation{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Facturation</h1></div>
+  <div class="page-actions">
+    <a href="{{ url_for('billing.devis_list') }}" class="btn btn-outline"><i class="bi bi-file-earmark-text-fill"></i> Devis</a>
+    <a href="#" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Nouvelle Facture</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select name="statut" class="form-control filter-select">
+        <option value="">Tous les statuts</option>
+        {% for s in ['brouillon','emise','partiel','payee','annulee'] %}<option value="{{ s }}" {{ 'selected' if statut == s }}>{{ s.capitalize() }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-filter"></i> Filtrer</button>
+    </form>
+    <a href="{{ url_for('reports.ca_mensuel_excel') }}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel-fill"></i> Export</a>
+  </div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead><tr><th>N° Facture</th><th>Client</th><th>Date</th><th>Échéance</th><th>Montant TTC</th><th>Payé</th><th>Restant</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for f in factures.items %}
+        <tr>
+          <td><a href="{{ url_for('billing.view_facture', facture_id=f.id) }}" style="font-weight:700;color:var(--primary);text-decoration:none;">{{ f.numero }}</a></td>
+          <td>{{ f.client.nom_complet if f.client else '-' }}</td>
+          <td>{{ f.date_emission.strftime('%d/%m/%Y') if f.date_emission else '-' }}</td>
+          <td>{{ f.date_echeance.strftime('%d/%m/%Y') if f.date_echeance else 'À réception' }}</td>
+          <td class="fw-bold">{{ "{:,.0f}".format(f.montant_ttc).replace(',', ' ') }} F</td>
+          <td class="text-success">{{ "{:,.0f}".format(f.montant_paye).replace(',', ' ') }} F</td>
+          <td class="{{ 'text-danger fw-bold' if f.montant_restant > 0 else 'text-success' }}">{{ "{:,.0f}".format(f.montant_restant).replace(',', ' ') }} F</td>
+          <td><span class="badge-status badge-{{ f.statut }}">{{ f.statut }}</span></td>
+          <td>
+            <a href="{{ url_for('billing.view_facture', facture_id=f.id) }}" class="btn btn-ghost btn-sm btn-icon"><i class="bi bi-eye-fill"></i></a>
+            <a href="{{ url_for('billing.pdf_facture', facture_id=f.id) }}" class="btn btn-ghost btn-sm btn-icon" data-tooltip="PDF"><i class="bi bi-file-earmark-pdf-fill text-danger"></i></a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9"><div class="empty-state"><i class="bi bi-receipt"></i><h3>Aucune facture</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

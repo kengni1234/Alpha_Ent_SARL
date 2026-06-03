@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ALPHA ENT SARL{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <div class="brand-text">
+            <span class="brand-name">ALPHA ENT</span>
+            <span class="brand-sub">SARL</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="user-avatar">{{ current_user.full_name[0] if current_user.full_name else current_user.username[0] }}</div>
+        <div class="user-info">
+            <span class="user-name">{{ current_user.full_name or current_user.username }}</span>
+            <span class="user-role">{{ current_user.role.label if current_user.role else '' }}</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        {% if current_user.is_admin() %}
+        <div class="nav-section">
+            <span class="nav-label">ADMINISTRATION</span>
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2-fill"></i><span>Tableau de Bord</span>
+            </a>
+            <a href="{{ url_for('admin.users') }}" class="nav-item {% if 'admin.user' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-people-fill"></i><span>Utilisateurs</span>
+            </a>
+            <a href="{{ url_for('admin.logs') }}" class="nav-item">
+                <i class="bi bi-journal-text"></i><span>Journaux</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="nav-section">
+            <span class="nav-label">CRM</span>
+            <a href="{{ url_for('crm.index') }}" class="nav-item {% if 'crm' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-person-lines-fill"></i><span>Clients</span>
+            </a>
+            <a href="{{ url_for('crm.pipeline') }}" class="nav-item">
+                <i class="bi bi-kanban-fill"></i><span>Pipeline</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">FACTURATION</span>
+            <a href="{{ url_for('billing.index') }}" class="nav-item {% if 'billing' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-receipt-cutoff"></i><span>Factures</span>
+            </a>
+            <a href="{{ url_for('billing.devis_list') }}" class="nav-item">
+                <i class="bi bi-file-earmark-text-fill"></i><span>Devis</span>
+            </a>
+            <a href="{{ url_for('recovery.index') }}" class="nav-item {% if 'recovery' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-exclamation-triangle-fill"></i><span>Recouvrement</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">OPÉRATIONS</span>
+            <a href="{{ url_for('interventions.index') }}" class="nav-item {% if 'interventions' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-tools"></i><span>Interventions</span>
+            </a>
+            <a href="{{ url_for('ftth.index') }}" class="nav-item {% if 'ftth' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-wifi"></i><span>FTTH</span>
+            </a>
+            <a href="{{ url_for('shop.index') }}" class="nav-item {% if 'shop' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-shop-window"></i><span>Boutique</span>
+            </a>
+        </div>
+
+        {% if current_user.is_admin() %}
+        <div class="nav-section">
+            <span class="nav-label">RAPPORTS & RH</span>
+            <a href="{{ url_for('reports.index') }}" class="nav-item {% if 'reports' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-bar-chart-fill"></i><span>Rapports</span>
+            </a>
+            <a href="{{ url_for('hr.index') }}" class="nav-item {% if 'hr' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-person-badge-fill"></i><span>Ressources Humaines</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="nav-section">
+            <span class="nav-label">MON COMPTE</span>
+            <a href="{{ url_for('auth.profile') }}" class="nav-item">
+                <i class="bi bi-person-circle"></i><span>Profil</span>
+            </a>
+            <a href="{{ url_for('auth.setup_2fa') }}" class="nav-item">
+                <i class="bi bi-shield-lock-fill"></i><span>Sécurité 2FA</span>
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item nav-logout">
+                <i class="bi bi-box-arrow-right"></i><span>Déconnexion</span>
+            </a>
+        </div>
+    </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrapper" id="mainWrapper">
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="topbar-search">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Recherche globale..." id="globalSearch">
+        </div>
+        <div class="topbar-actions">
+            <button class="topbar-btn" title="Notifications">
+                <i class="bi bi-bell-fill"></i>
+                <span class="badge">3</span>
+            </button>
+            <a href="{{ url_for('public.index') }}" class="topbar-btn" title="Site public" target="_blank">
+                <i class="bi bi-globe2"></i>
+            </a>
+            <div class="topbar-user">
+                <span class="topbar-avatar">{{ current_user.full_name[0] if current_user.full_name else 'U' }}</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            <i class="bi bi-{% if category == 'success' %}check-circle-fill{% elif category == 'danger' %}x-circle-fill{% elif category == 'warning' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}"></i>
+                            {{ message }}
+                            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{% else %}
+<!-- PUBLIC LAYOUT -->
+{% include 'public/navbar.html' %}
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-top:1rem">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+{% include 'public/footer.html' %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Gestion des Utilisateurs</h1></div>
+  <div class="page-actions"><a href="{{ url_for('admin.create_user') }}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Nouvel Utilisateur</a></div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <form method="GET" style="display:flex;gap:8px;"><input type="text" name="q" value="{{ q }}" class="form-control" style="max-width:280px;" placeholder="Rechercher..."><button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button></form>
+  </div>
+  <div class="table-container"><table class="data-table">
+    <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Téléphone</th><th>Dernière connexion</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody>{% for user in users.items %}
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">{{ user.full_name[0] if user.full_name else user.username[0] }}</div><div><div class="fw-semi">{{ user.full_name or user.username }}</div><div class="text-muted" style="font-size:11px;">@{{ user.username }}</div></div></div></td>
+      <td>{{ user.email }}</td>
+      <td>{% if user.role %}<span class="badge-status badge-prospect">{{ user.role.label }}</span>{% else %}-{% endif %}</td>
+      <td>{{ user.phone or '-' }}</td>
+      <td>{{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else 'Jamais' }}</td>
+      <td><span class="badge-status {{ 'badge-actif' if user.is_active else 'badge-inactif' }}">{{ 'Actif' if user.is_active else 'Inactif' }}</span></td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" style="display:inline;">
+          <button type="submit" class="btn btn-ghost btn-sm btn-icon" data-tooltip="{{ 'Désactiver' if user.is_active else 'Activer' }}" data-confirm="Confirmer ?"><i class="bi bi-{{ 'pause-circle' if user.is_active else 'play-circle' }}-fill"></i></button>
+        </form>
+      </td>
+    </tr>{% else %}<tr><td colspan="7" class="text-center text-muted" style="padding:32px;">Aucun utilisateur</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

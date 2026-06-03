@@ -1,0 +1,28 @@
+<footer style="background:#0f2238;color:white;padding:60px 20px 32px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:40px;margin-bottom:40px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:36px;height:36px;background:#f97316;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;"><i class="bi bi-lightning-charge-fill"></i></div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;">ALPHA ENT SARL</span>
+        </div>
+        <p style="color:rgba(255,255,255,0.6);font-size:13px;line-height:1.8;">Solutions réseaux et technologies au Cameroun.</p>
+      </div>
+      <div>
+        <h4 style="font-weight:700;margin-bottom:16px;font-size:14px;">Services</h4>
+        {% for s in ['Installation Réseau','FTTH','WiFi Zone','Cybersécurité','Vidéosurveillance'] %}
+        <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:8px;">{{ s }}</div>
+        {% endfor %}
+      </div>
+      <div>
+        <h4 style="font-weight:700;margin-bottom:16px;font-size:14px;">Contact</h4>
+        <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:8px;"><i class="bi bi-telephone-fill" style="margin-right:6px;"></i>+237 XXX XXX XXX</div>
+        <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:8px;"><i class="bi bi-envelope-fill" style="margin-right:6px;"></i>contact@alphaent.cm</div>
+        <div style="color:rgba(255,255,255,0.5);font-size:13px;"><i class="bi bi-geo-alt-fill" style="margin-right:6px;"></i>Cameroun</div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:24px;text-align:center;color:rgba(255,255,255,0.4);font-size:12px;">
+      © 2024 ALPHA ENT SARL. Tous droits réservés.
+    </div>
+  </div>
+</footer>

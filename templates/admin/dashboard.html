@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de Bord Exécutif - ALPHA ENT SARL{% endblock %}
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Tableau de Bord Exécutif</h1>
+        <p class="page-subtitle">Vue d'ensemble des activités d'ALPHA ENT SARL — {{ today.strftime('%A %d %B %Y') }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline"><i class="bi bi-bar-chart-fill"></i> Rapports</a>
+        <a href="{{ url_for('reports.ca_mensuel_excel') }}" class="btn btn-success"><i class="bi bi-file-earmark-excel-fill"></i> Export Excel</a>
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div>
+        <div>
+            <div class="kpi-value">{{ kpi.total_clients | int | string | replace(',', ' ') }}</div>
+            <div class="kpi-label">Clients Actifs</div>
+            <div class="kpi-change up"><i class="bi bi-arrow-up"></i> +{{ kpi.nouveaux_clients_mois }} ce mois</div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="bi bi-cash-stack"></i></div>
+        <div>
+            <div class="kpi-value">{{ "{:,.0f}".format(kpi.ca_mois).replace(',', ' ') }} F</div>
+            <div class="kpi-label">CA du mois (FCFA)</div>
+            {% if kpi.ca_mois_prec > 0 %}
+            {% set evolution = ((kpi.ca_mois - kpi.ca_mois_prec) / kpi.ca_mois_prec * 100) | round(1) %}
+            <div class="kpi-change {{ 'up' if evolution >= 0 else 'down' }}">
+                <i class="bi bi-arrow-{{ 'up' if evolution >= 0 else 'down' }}"></i> {{ evolution }}% vs mois précédent
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div>
+            <div class="kpi-value">{{ "{:,.0f}".format(kpi.montant_impaye).replace(',', ' ') }} F</div>
+            <div class="kpi-label">Montant Impayé (FCFA)</div>
+            <div class="kpi-change down"><i class="bi bi-receipt"></i> {{ kpi.factures_impayees }} factures en attente</div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-graph-up-arrow"></i></div>
+        <div>
+            <div class="kpi-value">{{ kpi.taux_recouvrement }}%</div>
+            <div class="kpi-label">Taux de Recouvrement</div>
+            <div class="kpi-change {{ 'up' if kpi.taux_recouvrement >= 80 else 'down' }}">
+                <i class="bi bi-arrow-{{ 'up' if kpi.taux_recouvrement >= 80 else 'down' }}"></i>
+                {{ 'Bon taux' if kpi.taux_recouvrement >= 80 else 'À améliorer' }}
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-tools"></i></div>
+        <div>
+            <div class="kpi-value">{{ kpi.interventions_mois }}</div>
+            <div class="kpi-label">Interventions ce mois</div>
+            <div class="kpi-change up"><i class="bi bi-check-circle"></i> Techniciens actifs</div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="bi bi-wifi"></i></div>
+        <div>
+            <div class="kpi-value">{{ kpi.abonnements_ftth }}</div>
+            <div class="kpi-label">Abonnements FTTH actifs</div>
+            <div class="kpi-change up"><i class="bi bi-router"></i> Connexions actives</div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-bag-check-fill"></i></div>
+        <div>
+            <div class="kpi-value">{{ kpi.commandes_mois }}</div>
+            <div class="kpi-label">Commandes ce mois</div>
+            <div class="kpi-change up"><i class="bi bi-shop"></i> Boutique en ligne</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="grid-2 mb-3">
+    <!-- CA Evolution -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title"><i class="bi bi-graph-up text-accent"></i> Évolution du Chiffre d'Affaires</span>
+            <span class="text-muted" style="font-size:12px;">6 derniers mois</span>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="caEvolutionChart"
+                    data-labels='{{ ca_evolution | map(attribute="mois") | list | tojson }}'
+                    data-values='{{ ca_evolution | map(attribute="ca") | list | tojson }}'
+                ></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interventions par statut -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title"><i class="bi bi-pie-chart-fill text-primary"></i> Interventions par Statut</span>
+        </div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="interventionsChart"
+                    data-labels='{{ interventions_statuts.keys() | list | tojson }}'
+                    data-values='{{ interventions_statuts.values() | list | tojson }}'
+                ></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLES ROW -->
+<div class="grid-2">
+    <!-- Factures en retard -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title"><i class="bi bi-exclamation-circle-fill text-danger"></i> Factures en Retard</span>
+            <a href="{{ url_for('recovery.index') }}" class="btn btn-sm btn-outline">Voir tout</a>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Facture</th>
+                        <th>Client</th>
+                        <th>Montant</th>
+                        <th>Retard</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for facture in factures_retard %}
+                    <tr>
+                        <td><a href="{{ url_for('billing.view_facture', facture_id=facture.id) }}" style="color:var(--primary);font-weight:600;">{{ facture.numero }}</a></td>
+                        <td>{{ facture.client.nom_complet if facture.client else '-' }}</td>
+                        <td class="text-danger fw-bold">{{ "{:,.0f}".format(facture.montant_restant).replace(',', ' ') }} F</td>
+                        <td>
+                            <span class="badge-status badge-inactif">{{ facture.jours_retard }}j</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted" style="padding:24px;">
+                        <i class="bi bi-check-circle-fill text-success"></i> Aucune facture en retard
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Activités récentes -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title"><i class="bi bi-activity text-info"></i> Activités Récentes</span>
+            <a href="{{ url_for('admin.logs') }}" class="btn btn-sm btn-outline">Journaux</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+            {% for log in activites_recentes %}
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);">
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(26,58,92,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--primary);flex-shrink:0;">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:500;">{{ log.user.full_name if log.user else 'Système' }}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">{{ log.action }}</div>
+                </div>
+                <div style="font-size:11px;color:var(--text-light);white-space:nowrap;">{{ log.created_at.strftime('%H:%M') if log.created_at else '' }}</div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:32px 20px;">
+                <i class="bi bi-journal"></i>
+                <p>Aucune activité récente</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
